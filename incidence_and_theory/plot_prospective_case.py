@@ -537,7 +537,7 @@ def make_figure(info: dict, out_paths: list[pathlib.Path]) -> None:
     ax2.text(
         0.16,
         0.014,
-        r"Unresolved $[t_R, t_H]$ (release needs $\tilde{R} < t_R$)",
+        r"Open $[t_R, t_H]$ (release needs $\tilde{R} < t_R$)",
         fontsize=5.85,
         color="#92400e",
         va="bottom",
@@ -617,7 +617,7 @@ def make_figure(info: dict, out_paths: list[pathlib.Path]) -> None:
         zorder=6,
     )
 
-    xlabels = ["0\n(save)"] + [
+    xlabels = ["0\n(handoff)"] + [
         f"{t}\n(s{sl})" for t, sl in zip(ts[1:], info["slots"][1:])
     ]
     ax2.set_xticks(ts)

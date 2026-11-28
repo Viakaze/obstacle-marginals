@@ -59,7 +59,7 @@ def render(destination: Path) -> None:
         weight="bold",
         fontsize=8.3,
     )
-    ax.text(0.532, 0.835, "Risk at storage", ha="center", fontsize=7.3)
+    ax.text(0.532, 0.835, "Risk at handoff", ha="center", fontsize=7.3)
     ax.text(0.832, 0.835, "After hit on A", ha="center", fontsize=7.3)
     for y, case, values in zip([0.62, 0.27], ["far, far", "unused bin, far"], rows):
         for x1, x2, i in zip(x_nodes, x_nodes[1:], range(2)):

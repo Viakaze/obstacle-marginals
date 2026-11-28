@@ -99,7 +99,7 @@ def run(out: Path, scene: Path | None = None) -> None:
     ax.text(
         0.50,
         0.02,
-        "An unresolved query incurs a round trip.",
+        "An open gate incurs a round trip.",
         ha="center",
         va="bottom",
         size=8.6,
