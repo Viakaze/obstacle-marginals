@@ -42,8 +42,8 @@ def audit(fit, output):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("fit", type=Path)
-    parser.add_argument("output", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("fit", type=Path, help="KITTI fit directory")
+    parser.add_argument("output", type=Path, help="Output directory")
     args = parser.parse_args()
     audit(args.fit, args.output)

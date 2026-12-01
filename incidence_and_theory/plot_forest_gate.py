@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Draw Figure 2 (fig2_forest_gate.pdf) from exact eight-world rational arithmetic."""
 
-from __future__ import annotations
-
 import argparse
 from fractions import Fraction
 from itertools import product

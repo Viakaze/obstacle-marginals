@@ -1,16 +1,16 @@
-"""Range-by-range world enumeration for the primary cohort's two ambiguous sweeps."""
+"""Range-by-range world enumeration for the retrospective cohort's two score-colliding sweeps."""
 
+import argparse
 from fractions import Fraction as F
 from pathlib import Path
 import json
 import math
-import sys
 import numpy as np
 from nominal import law, save
 
 
 def check(inp, geo, out):
-    summary = json.loads((out / "primary.json").read_bytes())
+    summary = json.loads((out / "fitted.json").read_bytes())
     kernel, _ = law(inp / "kernel_f64le.bin")
     den = sum(row[0] for row in kernel)
     result = []
@@ -63,4 +63,9 @@ def check(inp, geo, out):
 
 
 if __name__ == "__main__":
-    check(*map(Path, sys.argv[1:]))
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("inp", type=Path, help="Fitted-law input directory")
+    p.add_argument("geo", type=Path, help="Nominal world-geometry directory")
+    p.add_argument("out", type=Path, help="Output directory containing fitted.json")
+    a = p.parse_args()
+    check(a.inp, a.geo, a.out)

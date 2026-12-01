@@ -54,8 +54,7 @@ def contact(start, end, present):
 
 
 def shortest_first(start, direct_allowed):
-    # Only two alternative routes at each decision point. Test their whole-sweep
-    # risk; testing individual graph edges could spend the same budget twice.
+    # Evaluate whole-sweep risk on the two shortcut corridors.
     shortcuts = {(0, 5), (1, 2)}
     queue = [(0.0, start, None)]
     while queue:
@@ -118,8 +117,7 @@ def simulator(u, association, use_history=True, history_bin=9):
         )
     l_s, l_v = law[:, ray_s], law[:, ray_v]
     es, ev = np.array(event_s), np.array(event_v)
-    # A row is a first return, a column the sensor result that *would* be
-    # obtained at V. Marginalizing unused columns makes policies comparable.
+    # Joint predictive table over initial return rows and side-view return columns.
     truth = (l_s * p) @ l_v.T
     assert abs(truth.sum() - 1) < 1.0e-13
     first_contact = (l_s * (p * es)) @ l_v.T
@@ -154,7 +152,7 @@ def simulator(u, association, use_history=True, history_bin=9):
             ),
         )
         assert abs(probs["direct"] + probs["view"] - 1) < 1.0e-13
-        # A second integration conditions on *each world* before summing reports.
+        # Cross-check contact probability by conditioning on each world first.
         crosscheck = 0.0
         for i, world_mass in enumerate(p):
             measure = l_s[:, i, None] * l_v[None, :, i]
@@ -164,8 +162,7 @@ def simulator(u, association, use_history=True, history_bin=9):
         assert abs(probs["contact"] - crosscheck) < 1.0e-13
         return direct, peek_and_go, probs
 
-    # Policy cost charges the complete selected geometric route once, even if a
-    # contact would terminate execution. Contact probability is reported separately.
+    # Expected geometric length of the selected route.
     def length(nodes):
         return sum(
             np.linalg.norm(POINTS[b] - POINTS[a]) for a, b in zip(nodes, nodes[1:])
@@ -182,9 +179,7 @@ def simulator(u, association, use_history=True, history_bin=9):
             + (out["view"] - out["detour"]) * side_len
             + out["detour"] * detour_len
         )
-    # The first decision uses only the first beam, so its signature groups need
-    # only that beam. Repeating this test with an entire two-beam signature would
-    # impose a larger family of admissible weights.
+    # Hull cutoffs for the initial decision over first-beam depth signatures.
     groups = np.unique(ray_s, return_inverse=True)[1]
     tr, th = cutoffs(groups, p, approx, es)
     score = (l_s * (approx * es)).sum(axis=1) / (l_s * approx).sum(axis=1)
@@ -215,8 +210,7 @@ def run(output):
         row["initial_disagreement"] == row["second_disagreement_common"] == 0
         for row in controls
     )
-    # Integrate the selected geometry over all historical returns as a sensitivity
-    # check on using a single, deliberately ambiguous historical observation.
+    # Marginalize over all 121 historical return bins.
     integrations = []
     for u in (0.0, 0.40):
         by_history = [simulator(u, 0.0, True, h) for h in range(121)]
@@ -236,6 +230,7 @@ def run(output):
                 for name in by_history[0][reader]
             }
         integrations.append(dict(pose=u, **summary))
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         json.dumps(
             dict(settings=results, controls=controls, all_history=integrations),
@@ -247,5 +242,5 @@ def run(output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, help="Output JSON path")
     run(parser.parse_args().output)

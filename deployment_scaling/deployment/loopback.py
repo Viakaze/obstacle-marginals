@@ -153,8 +153,8 @@ def run(root, out):
         )
     summary["policy"] = dict(
         prefix_decisions=sum(r["trace_len"] for r in windows),
-        unresolved_release=sum(r["unresolved_release"] for r in windows),
-        unresolved_joint_release=sum(r["unresolved_joint_release"] for r in windows),
+        open_release=sum(r["open_release"] for r in windows),
+        open_joint_release=sum(r["open_joint_release"] for r in windows),
         release_while_joint_holds=sum(r["unwarranted_release"] for r in windows),
     )
     out.mkdir(exist_ok=True, parents=True)
@@ -164,8 +164,8 @@ def run(root, out):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
-    parser.add_argument("payloads", type=Path)
-    parser.add_argument("out", type=Path)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("payloads", type=Path, help="Prepared payload directory")
+    parser.add_argument("out", type=Path, help="Output directory")
     args = parser.parse_args()
     run(args.payloads, args.out)

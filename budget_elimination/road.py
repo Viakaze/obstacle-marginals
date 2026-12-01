@@ -141,7 +141,7 @@ def run_case(
         windows=1,
         candidate_count=n,
         arrivals=len(stream),
-        stored_differences=int((~initial).sum()),
+        handoff_differences=int((~initial).sum()),
         sweeps=9,
         eligible_sweeps=int(initial.sum()) * bool(stream),
     )
@@ -273,9 +273,9 @@ def run(cohort, destination):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cohort", type=Path)
-    ap.add_argument("destination", type=Path)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cohort", type=Path, help="Cohort directory")
+    ap.add_argument("destination", type=Path, help="Output directory")
     args = ap.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)
     run(args.cohort, args.destination)

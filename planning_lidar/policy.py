@@ -1,6 +1,9 @@
-"""Exact one-look policy on road-derived latent worlds. No collision observations are generated."""
+"""Exact one-look active-sensing policy on road-derived latent worlds."""
 
-import argparse, collections, gzip, json
+import argparse
+import collections
+import gzip
+import json
 from pathlib import Path
 import numpy as np
 
@@ -184,7 +187,8 @@ def run(data, prefixes, out):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser()
-    for x in ("data", "prefixes", "out"):
-        a.add_argument(x, type=Path)
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument("data", type=Path, help="Extracted planning_lidar data directory")
+    a.add_argument("prefixes", type=Path, help="Path to fitted_prefixes.jsonl.gz")
+    a.add_argument("out", type=Path, help="Output directory")
     run(**vars(a.parse_args()))

@@ -105,7 +105,7 @@ def score_contract(rows, cut, tau):
     hull_mass = 0
     release_mass = 0
     n_unsafe = 0
-    for x, (safe, unsafe, ns, nu) in sorted(groups.items()):
+    for x, (safe, unsafe, _, nu) in sorted(groups.items()):
         release_mass += safe + unsafe
         if cut is None or x < cut:
             assert not unsafe

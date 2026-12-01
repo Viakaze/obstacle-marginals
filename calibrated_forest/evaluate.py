@@ -172,9 +172,9 @@ def main(cohort, fit, out):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cohort", type=Path)
-    ap.add_argument("fit", type=Path)
-    ap.add_argument("out", type=Path)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cohort", type=Path, help="Cohort directory")
+    ap.add_argument("fit", type=Path, help="KITTI fit directory")
+    ap.add_argument("out", type=Path, help="Output directory")
     args = ap.parse_args()
     main(args.cohort, args.fit, args.out)

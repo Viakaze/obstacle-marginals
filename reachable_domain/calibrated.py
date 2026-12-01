@@ -20,13 +20,13 @@ def posterior(worlds, history, z, kernel):
     return weights
 
 
-def run(folder, old, out):
+def run(folder, geometry_dir, out):
     out.mkdir()
     results = []
     kernel, delta = law(folder / "kernel_f64le.bin")
     for f in sorted(folder.glob("*.npz")):
         name = f.name
-        with np.load(f) as h, np.load(old / ("forest__" + name)) as m:
+        with np.load(f) as h, np.load(geometry_dir / ("forest__" + name)) as m:
             worlds, ev, bins = m["world"].tolist(), m["ev"].tolist(), m["bins"].tolist()
             joint = posterior(worlds, h["bins"], h["observed"].tolist(), kernel)
         sig, groups = tables(worlds, ev, bins, joint, 1)
@@ -53,6 +53,6 @@ def run(folder, old, out):
     summary["mixed"] = sum(
         F(q["mass"]["mixed_fiber_loss"]) > 0 for r in results for q in r["queries"]
     )
-    save(out / "primary.json", results)
+    save(out / "fitted.json", results)
     save(out / "summary.json", summary)
     print(summary)

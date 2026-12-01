@@ -4,10 +4,8 @@ Inputs are the per-window geometry (input.npz) and measured returns.  For each
 window and each range law (nominal and KITTI-fitted), both readers are evaluated in
 exact rational arithmetic after every received return, and gates are compared at
 tau in {1/100, 1/20, 1/10, 1/5} (release iff risk <= tau).  A second float64 pass
-records the elimination time per window.  Message sizes count numbers, not encodings.
+records the elimination time per window.
 """
-
-from __future__ import annotations
 
 import argparse
 import json
@@ -21,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "src"))
-import dense_ve as dv  # noqa: E402
+import dense_ve as dv
 
 TAUS = {
     "0.01": Fraction(1, 100),
@@ -102,7 +100,7 @@ def one_window(job):
             max_post_gap=max(
                 [0.0] + [gaps[t][q] for t in range(1, T + 1) for q in range(w.nq)]
             ),
-            max_storage_gap=max([0.0] + gaps[0]),
+            max_handoff_gap=max([0.0] + gaps[0]),
             taus={},
         )
         for name, tau in TAUS.items():
@@ -113,19 +111,19 @@ def one_window(job):
                 [risk["projected"][t][q] <= tau for q in range(w.nq)]
                 for t in range(T + 1)
             ]
-            storage = [q for q in range(w.nq) if gj[0][q] != gp[0][q]]
+            handoff = [q for q in range(w.nq) if gj[0][q] != gp[0][q]]
             post = [
                 (t, q)
                 for t in range(1, T + 1)
                 for q in range(w.nq)
                 if gj[t][q] != gp[t][q]
             ]
-            eligible = [(t, q) for t, q in post if q not in storage]
+            eligible = [(t, q) for t, q in post if q not in handoff]
             row["taus"][name] = dict(
-                storage=storage,
+                handoff=handoff,
                 post=len(post),
                 eligible=len(eligible),
-                eligible_gates=T * (w.nq - len(storage)),
+                eligible_gates=T * (w.nq - len(handoff)),
                 post_gates=T * w.nq,
                 eligible_sweeps=sorted({q for _, q in eligible}),
                 eligible_prefixes=sorted({t for t, _ in eligible}),
@@ -165,7 +163,7 @@ def summarize(rows, select):
         for name in TAUS:
             cell = [r["laws"][law]["taus"][name] for r in sel]
             res["settings"][f"{law}@{name}"] = dict(
-                storage=sum(len(c["storage"]) for c in cell),
+                handoff=sum(len(c["handoff"]) for c in cell),
                 post=sum(c["post"] for c in cell),
                 eligible=sum(c["eligible"] for c in cell),
                 eligible_gates=sum(c["eligible_gates"] for c in cell),
@@ -193,11 +191,11 @@ def summarize(rows, select):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("geometry", type=Path)
-    ap.add_argument("returns", type=Path)
-    ap.add_argument("out", type=Path)
-    ap.add_argument("--workers", type=int, default=12)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("geometry", type=Path, help="All-candidate geometry directory")
+    ap.add_argument("returns", type=Path, help="Matched-returns directory")
+    ap.add_argument("out", type=Path, help="Output directory")
+    ap.add_argument("--workers", type=int, default=12, help="Worker process count")
     a = ap.parse_args()
     files = sorted(a.geometry.glob("*/*/input.npz"))
     assert len(files) == 288

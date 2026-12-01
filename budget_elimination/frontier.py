@@ -58,16 +58,15 @@ def check(root, out):
             )
             by[method] = by.get(method, 0) + 1
         result.append(dict(cap=b, stable=stable, answers=answers, encoders=by))
-    # Descriptive, conventionally spaced percentile ranks with all equal scores kept together.
-    existing = read(root / "geometry_marginal_bounds" / "per_pair.json")
-    margins = [abs(F(r["b"]) - F(1, 10)) for r in existing]
+    pair_bounds = read(root / "geometry_marginal_bounds" / "per_pair.json")
+    margins = [abs(F(r["b"]) - F(1, 10)) for r in pair_bounds]
     sorted_margins = sorted(margins)
-    edges = [sorted_margins[ceil(k * len(existing) / 4) - 1] for k in (1, 2, 3)]
+    edges = [sorted_margins[ceil(k * len(pair_bounds) / 4) - 1] for k in (1, 2, 3)]
     quartiles = []
     for i in range(4):
         group = [
             r
-            for r, m in zip(existing, margins)
+            for r, m in zip(pair_bounds, margins)
             if (i == 0 or m > edges[i - 1]) and (i == 3 or m <= edges[i])
         ]
         quartiles.append(
@@ -85,13 +84,13 @@ def check(root, out):
     )
     write(
         out / "frontier.json",
-        dict(budgets=result, checked_marginals=24, small_world_count=6**4),
+        dict(budgets=result, checked_marginals=len(weights) * 6, small_world_count=6**4),
     )
 
 
 if __name__ == "__main__":
-    p = ArgumentParser()
-    p.add_argument("data", type=Path)
-    p.add_argument("output", type=Path)
+    p = ArgumentParser(description=__doc__)
+    p.add_argument("data", type=Path, help="Extracted budget_elimination data directory")
+    p.add_argument("output", type=Path, help="Output directory")
     args = p.parse_args()
     check(args.data, args.output)

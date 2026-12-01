@@ -5,10 +5,10 @@ rational arithmetic where the paper states exact values and randomized tests for
 general propositions.  Prints one JSON record; a failed check raises AssertionError.
 """
 
+import argparse
 import itertools
 import json
 import random
-import sys
 from fractions import Fraction as F
 from pathlib import Path
 from math import isclose, sqrt
@@ -23,7 +23,7 @@ def record(name, **kw):
     OUT[name] = kw
 
 
-# ---------------------------------------------------------------- range laws
+# Range laws
 def road_kernel(eps, scale_m):
     b = np.arange(121)
     dens = np.exp(-np.abs(b[:, None] - b[None, :]) * 0.5 / scale_m)
@@ -50,7 +50,7 @@ def check_kernels():
     record("kernel_contrast", nominal=cn, fitted=cf, reflection_max_error=refl)
 
 
-# ---------------------------------------------------------------- Proposition 1
+# Proposition 1
 def check_reachable():
     n, f, g = 20, 60, 100
     K = NOM
@@ -103,7 +103,7 @@ def check_reachable():
     )
 
 
-# ---------------------------------------------------------------- Proposition 3 identity
+# Proposition 3 identity
 def check_contrast(trials=2000):
     rng = random.Random(1)
     for _ in range(trials):
@@ -117,7 +117,7 @@ def check_contrast(trials=2000):
     record("proposition_contrast", trials=trials)
 
 
-# ---------------------------------------------------------------- forest figure and path sign
+# Forest figure and path sign
 def forest_figure():
     def risk(first_ray_used, hit):
         num = den = F(0)
@@ -215,7 +215,7 @@ def random_categorical_tv(trials=300):
     record("categorical_path_tv", trials=trials, max_shift_over_bound=worst)
 
 
-# ---------------------------------------------------------------- Proposition 6 / Algorithm 2
+# Proposition 6 / Algorithm 2
 def sharp_alg(mu, ell, b, H):
     mu, ell = np.asarray(mu, float), np.asarray(ell, float)
     D = (mu * ell).sum()
@@ -286,7 +286,7 @@ def check_sharp(trials=2000):
     record("sharp_interval_algorithm_vs_lp", trials=trials, max_abs_error=worst)
 
 
-# ---------------------------------------------------------------- constructed examples
+# Constructed examples
 def constructed_three_mode():
     # rays along +x from (0,0) and (-1,1); A at x=2 or 6 spans both; B at x=4 on the first ray only
     K1 = {
@@ -331,10 +331,10 @@ def constructed_three_mode():
         D = sum(m * l for m, l in zip(mu, lv))
         nu = [m * l / D for m, l in zip(mu, lv)]
         actual = sum(n_ * t_ for n_, t_ in zip(nu, t))
-        lo_f, hi_f = sharp_alg(
+        _, hi_f = sharp_alg(
             [float(x) for x in mu], [float(x) for x in lv], float(b), 1.0
         )
-        lo_h, hi_h = sharp_alg(
+        _, hi_h = sharp_alg(
             [float(x) for x in mu], [float(x) for x in lv], float(b), 1 / 3
         )
         tv = sum(abs(n_ - m) for n_, m in zip(nu, mu)) / 2
@@ -377,7 +377,7 @@ def constructed_three_mode():
         **out,
         oscillation=osc,
         largest_upper_with_oscillation=hi_osc,
-        read0_joint_hi_vs_paper=[out["read0"]["joint_hi"], 137 / 3100],
+        read0_joint_hi_exact=[out["read0"]["joint_hi"], 137 / 3100],
     )
 
 
@@ -385,7 +385,7 @@ def constructed_road_kernel():
     K = NOM
     depthsA = [None, 33, 36]
     w = {}
-    # choose the A prior so that the stored marginal is (1,34,13)/48 under B odds 1/49
+    # choose the A prior so that the handoff marginal is (1,34,13)/48 under B odds 1/49
     pb = [49 / 50, 1 / 50]
     lik = {}
     for i in range(3):
@@ -453,7 +453,7 @@ def constructed_road_kernel():
     )
 
 
-# ---------------------------------------------------------------- score hull figure
+# Score hull figure
 def score_hull():
     p = {(0, 0): F(11, 20), (0, 1): F(1, 20), (1, 0): F(1, 20), (1, 1): F(7, 20)}
     tau = F(1, 10)
@@ -487,7 +487,7 @@ def score_hull():
     )
 
 
-# ---------------------------------------------------------------- Proposition 9 reduction
+# Proposition 9 reduction
 def hardness_reduction(trials=120):
     rng = random.Random(5)
     tau = F(1, 10)
@@ -559,7 +559,7 @@ def hardness_reduction(trials=120):
     )
 
 
-# ---------------------------------------------------------------- precision section formula
+# Precision enclosure formula
 def precision_shift(trials=200):
     rng = random.Random(9)
     for _ in range(trials):
@@ -575,7 +575,6 @@ def precision_shift(trials=200):
         pa = (w[1, 0] + w[1, 1]) / sum(w.values())
         g = (r - 1) / (r + 1)
         assert pa - a == -g * y * (1 - 4 * x * x) / (1 - 4 * g * x * y)
-        risk2 = None
     # limiting future-risk gap at the symmetric prior
     r = F(385)
     assert F(1, 2) - 2 * r / (1 + r) ** 2 > F(484, 1000)
@@ -607,4 +606,6 @@ def main(dest=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dest", nargs="?", type=Path, help="Optional JSON output path")
+    main(parser.parse_args().dest)

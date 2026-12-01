@@ -80,8 +80,8 @@ def crosscheck(cohort, output):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cohort", type=Path)
-    ap.add_argument("output", type=Path)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cohort", type=Path, help="Cohort directory")
+    ap.add_argument("output", type=Path, help="Output directory")
     args = ap.parse_args()
     crosscheck(args.cohort, args.output)

@@ -1,4 +1,4 @@
-"""Check path certificates against complete-world weights and road forest probes."""
+"""Dyadic upper bounds on Birkhoff contraction coefficients and tree paths."""
 
 from collections import defaultdict
 from fractions import Fraction as F

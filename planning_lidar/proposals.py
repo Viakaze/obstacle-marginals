@@ -35,7 +35,7 @@ def detect(cloud):
     fine = np.floor(horizontal[raised] / 0.35).astype(int)
     grid = np.zeros((143, 80), bool)
     grid[fine[:, 0], fine[:, 1]] = True
-    groups, n = ndimage.label(grid, structure=np.ones((3, 3), bool))
+    groups, _ = ndimage.label(grid, structure=np.ones((3, 3), bool))
     group = groups[fine[:, 0], fine[:, 1]]
     group_order = np.argsort(group, kind="stable")
     members, first, counts = np.unique(

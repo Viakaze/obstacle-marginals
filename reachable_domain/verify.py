@@ -1,5 +1,6 @@
-"""Unmerged finite-domain and wire-precision checks on the difficult sweep."""
+"""Finite-domain quantization, interval-budget and reflection-symmetry checks."""
 
+import argparse
 from collections import defaultdict
 from decimal import Decimal as D, localcontext
 from fractions import Fraction as F
@@ -7,7 +8,7 @@ from itertools import product, combinations
 from pathlib import Path
 import json
 import math
-import sys
+import random
 import numpy as np
 from nominal import INCIDENT, law, save
 from reachable import integers, score_contract, left_cut
@@ -57,7 +58,6 @@ def brute_quantization(folder, generated):
         results[bits] = {k: float(F(v)) for k, v in r["mass"].items()}
     bad = [x for x, y, *_ in rows if not y]
     safe = [x for x, y, *_ in rows if y]
-    # The question is whether a single safely placed lower or upper separator suffices.
     return dict(
         checked=len(rows),
         witness_6_0=specific,
@@ -90,15 +90,13 @@ def base_cases():
                 vals.append(sum(v[2] for v in acc))
         assert F(max(vals), 16) == F(result["mass"][key])
     assert F(result["mass"]["mixed_fiber_loss"]) == F(3, 16)
-    # Independent oracle for the positive-side hull over exact vertices and all two-row mixtures.
-    import random
-
+    # Brute-force oracle over vertices and two-point mixtures.
     rng = random.Random(107)
     nc = 0
-    for trial in range(100):
+    for _ in range(100):
         n = rng.randrange(1, 10)
-        j = [rng.randrange(1, 60) for i in range(n)]
-        m = [rng.randrange(1, 60) for i in range(n)]
+        j = [rng.randrange(1, 60) for _ in range(n)]
+        m = [rng.randrange(1, 60) for _ in range(n)]
         jh = [rng.randrange(x + 1) for x in j]
         mh = [rng.randrange(x + 1) for x in m]
         pts = list(
@@ -146,7 +144,11 @@ def mirror():
 
 
 if __name__ == "__main__":
-    inp, out = map(Path, sys.argv[1:])
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("inp", type=Path, help="Nominal input directory")
+    p.add_argument("out", type=Path, help="Output directory containing deep.json")
+    a = p.parse_args()
+    inp, out = a.inp, a.out
     gen = json.loads((out / "deep.json").read_bytes())
     save(
         out / "checks.json",

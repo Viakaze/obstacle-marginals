@@ -4,10 +4,8 @@ Priors and historical likelihoods are positive, so a future depth signature is r
 when some mode assignment produces it.  For every independent component that meets a sweep, the
 set of reachable depth vectors over its declared future slots is built by starting from the
 background depths and taking, object by object, the slot-wise minimum with every mode's depths and
-removing duplicates.  The packet entry count of a window is sum_c (1 + sweeps of c) * |support_c|.  No probabilities are computed, so no window needs a size limit.
+removing duplicates.  The packet entry count of a window is sum_c (1 + sweeps of c) * |support_c|.
 """
-
-from __future__ import annotations
 
 import argparse
 import json
@@ -19,7 +17,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "src"))
-import dense_ve as dv  # noqa: E402
+import dense_ve as dv
 
 
 def component_support(w: dv.Window, objs, slots):
@@ -69,10 +67,10 @@ def stats(values):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("geometry", type=Path)
-    ap.add_argument("returns", type=Path)
-    ap.add_argument("out", type=Path)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("geometry", type=Path, help="All-candidate geometry directory")
+    ap.add_argument("returns", type=Path, help="Matched-returns directory")
+    ap.add_argument("out", type=Path, help="Output directory")
     a = ap.parse_args()
     files = sorted(a.geometry.glob("*/*/input.npz"))
     assert len(files) == 288

@@ -41,7 +41,7 @@ def build_rows(records):
         "eligible_gates",
         "differences",
         "eligible_differences",
-        "stored_differences",
+        "handoff_differences",
     )
     for arm in ARMS:
         for tau in TAUS:
@@ -64,7 +64,7 @@ def build_rows(records):
                         windows=r["windows"],
                         sweeps=r["sweeps"],
                         returns=r["rays"],
-                        differing_sweeps_at_storage=r["stored_differences"],
+                        differing_sweeps_at_handoff=r["handoff_differences"],
                         all_prefix_differences=r["differences"],
                         all_prefix_gates=r["gates"],
                         initially_agree_prefix_differences=r["eligible_differences"],
@@ -185,6 +185,6 @@ if __name__ == "__main__":
         type=Path,
         help="Path to gate_counts.json or calibrated_forest output directory",
     )
-    p.add_argument("output", type=Path)
+    p.add_argument("output", type=Path, help="Output directory for CSV and figure")
     a = p.parse_args()
     main(a.source, a.output)

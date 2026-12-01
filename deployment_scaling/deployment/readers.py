@@ -72,7 +72,7 @@ def run(cohort, out):
                 jroutes = [next((i for i in candidates if step[i]), -1) for step in gates[:, 0]]
                 eligible = ~diff[0]
                 results[key] = dict(
-                    storage=int(sum(diff[0])),
+                    handoff=int(sum(diff[0])),
                     post=int(np.sum(diff[1:])),
                     post_eligible=int((diff[1:] & eligible).sum()),
                     eligible_prefixes=int(len(clock["order"]) * sum(eligible)),
@@ -120,9 +120,9 @@ def run(cohort, out):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("cohort", type=Path)
-    p.add_argument("output", type=Path)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cohort", type=Path, help="Cohort directory")
+    p.add_argument("output", type=Path, help="Output directory")
     args = p.parse_args()
     args.output.mkdir(exist_ok=True, parents=True)
     run(args.cohort, args.output)

@@ -51,7 +51,7 @@ def summarize(rows, tau_index):
         incident_logs=len(logs),
         incident_windows=len(windows),
         incident_sweeps=len(sweeps),
-        stored_differences=int((~eligible[first]).sum()),
+        handoff_differences=int((~eligible[first]).sum()),
         joint_only_release=int((flags & release).sum()),
         projected_only_release=int((flags & projected_release).sum()),
         occupied_joint_only_release=int((flags & occ & release).sum()),
@@ -70,7 +70,7 @@ def per_log(arrived):
     for r in arrived:
         windows[r["window"]].append(r)
     log_windows = defaultdict(list)
-    for wid, steps in windows.items():
+    for steps in windows.values():
         last = steps[-1]
         assert last["t"] == len(steps)
         row = {}
@@ -135,6 +135,6 @@ def main(out):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("out", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path, help="Directory with prefix streams")
     main(parser.parse_args().out)

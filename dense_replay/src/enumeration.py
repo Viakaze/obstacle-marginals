@@ -40,8 +40,8 @@ def laws():
         0.75 * (raw / raw.sum(axis=0)) + 0.25 / 121,
     ):
         A = []
-        for col in law:
-            ratios = [float(x).as_integer_ratio() for x in col]
+        for row in law:
+            ratios = [float(x).as_integer_ratio() for x in row]
             highest = max(x[1] for x in ratios)
             A.append([a * (highest // b) for a, b in ratios])
         out.append(np.array(A, dtype=object))

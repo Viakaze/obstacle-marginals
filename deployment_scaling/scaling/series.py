@@ -50,8 +50,8 @@ def laws():
         0.75 * (raw / raw.sum(axis=0)) + 0.25 / 121,
     ):
         A = []
-        for col in law:
-            ratios = [float(x).as_integer_ratio() for x in col]
+        for row in law:
+            ratios = [float(x).as_integer_ratio() for x in row]
             highest = max(x[1] for x in ratios)
             A.append([a * (highest // b) for a, b in ratios])
         out.append(np.array(A, dtype=object))
@@ -166,10 +166,10 @@ def audit(root, out):
                     false_hold += sum(j and not g for g, j in zip(pr, gate))
             new = {q for row0 in disagree[1:] for q in row0 if q not in disagree[0]}
             row.update(
-                storage=len(disagree[0]),
+                handoff=len(disagree[0]),
                 post=sum(map(len, disagree[1:])),
                 terminal=len(disagree[-1]),
-                subset_confirmed=sum(sum(q not in disagree[0] for q in d0) for d0 in disagree[1:]),
+                eligible_post=sum(sum(q not in disagree[0] for q in d0) for d0 in disagree[1:]),
                 eligible_prefixes=len(arr) * (9 - len(disagree[0])),
                 new_sweeps=len(new),
                 maxrisk=peakdiff,
@@ -187,11 +187,11 @@ def audit(root, out):
         cases = {
             a: sum(r[a] for r in exact)
             for a in [
-                "storage",
+                "handoff",
                 "post",
                 "terminal",
                 "new_sweeps",
-                "subset_confirmed",
+                "eligible_post",
                 "eligible_prefixes",
                 "post_routes",
                 "terminal_route",
@@ -228,7 +228,7 @@ def audit(root, out):
         "over_four": summary([r for r in rows if r["n"] > 4]),
         "strata": {
             s: summary([r for r in rows if a <= r["n"] <= b])
-            for s, a, b in [("0-4", 0, 4), ("5-10", 5, 10), ("11-20", 11, 20), ("21+", 21, 1000)]
+            for s, a, b in [("0-4", 0, 4), ("5-10", 5, 10), ("11-20", 11, 20), ("21-39", 21, 39)]
         },
     }
     save(out / "scale_windows.json", rows)
@@ -237,9 +237,9 @@ def audit(root, out):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("data", type=Path)
-    p.add_argument("out", type=Path)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("data", type=Path, help="Extracted deployment_scaling data directory")
+    p.add_argument("out", type=Path, help="Output directory")
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     audit(a.data, a.out)

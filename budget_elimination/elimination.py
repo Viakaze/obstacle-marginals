@@ -52,7 +52,6 @@ def history_factors(data, kernel):
             modes = depths[np.arange(6) * 6 ** (n - axis - 1)]
             partial = np.minimum(partial[..., None], modes)
         assert np.array_equal(local, partial)
-        # Each deterministic depth accumulator has now been contracted.
         factors.append((axes, forest.primitive(kernel[z, partial])))
         if len(axes) > 2:
             others.add(axes)
@@ -124,6 +123,6 @@ def run(root):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("cohort", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cohort", type=Path, help="Cohort directory")
     print(json.dumps(run(parser.parse_args().cohort), indent=2, sort_keys=True))

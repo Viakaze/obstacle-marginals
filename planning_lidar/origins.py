@@ -1,9 +1,9 @@
 """Fixed-handoff two-lidar origin sensitivity via re-association on Argoverse 2 scans."""
 
-import argparse, json
+import argparse
+import json
 from pathlib import Path
 import numpy as np
-import pyarrow.feather as ft
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 from proposals import detect
@@ -53,7 +53,7 @@ def rays(P, origin, menu):
 
 def decisions(p, q, ev, bins, law, matches, times):
     out = {}
-    for s, (r, z) in sorted(
+    for s, (_, z) in sorted(
         matches.items(), key=lambda e: (int(times[e[1][0]]), e[1][0])
     ):
         lk = law[z, bins[:, s]]
@@ -66,6 +66,8 @@ def decisions(p, q, ev, bins, law, matches, times):
 
 
 def run(data, raw, out):
+    import pyarrow.feather as ft
+
     schedule = read(data / "schedule.json")
     records = []
     scene = None
@@ -216,7 +218,8 @@ def run(data, raw, out):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser()
-    for x in ("data", "raw", "out"):
-        a.add_argument(x, type=Path)
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument("data", type=Path, help="Extracted planning_lidar data directory")
+    a.add_argument("raw", type=Path, help="Raw Argoverse 2 scan directory")
+    a.add_argument("out", type=Path, help="Output directory")
     run(**vars(a.parse_args()))

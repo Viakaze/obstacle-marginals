@@ -7,8 +7,6 @@ elimination result to be identical and the float64 result to agree within 1e-12 
 every sweep, prefix and reader.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import sys
@@ -20,16 +18,16 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "src"))
-import dense_ve as dv  # noqa: E402
-import enumeration as series  # noqa: E402
+import dense_ve as dv
+import enumeration
 
 
-def reference_clear(series, w: dv.Window):
-    K = series.laws()
-    classes = [series.equivalents(x, y) for x, y in zip(w.d_raw, w.h_raw)]
-    groups = series.groups(w.mask) if w.n else []
+def reference_clear(mod, w: dv.Window):
+    K = mod.laws()
+    classes = [mod.equivalents(x, y) for x, y in zip(w.d_raw, w.h_raw)]
+    groups = mod.groups(w.mask) if w.n else []
     maxrows = max([1] + [prod(len(classes[i]) for i in g) for g in groups])
-    if maxrows > series.CAP:
+    if maxrows > mod.CAP:
         return None
     obstacle = w.h.any(axis=1) if w.n else np.zeros((0, 9), bool)
     T = len(w.arr)
@@ -37,7 +35,7 @@ def reference_clear(series, w: dv.Window):
     for g in groups:
         if not obstacle[g].any():
             continue
-        tables = series.compact_worlds(
+        tables = mod.compact_worlds(
             g, w.d_raw, w.h_raw, w.b_raw, w.obs_raw, w.arr, classes, K
         )
         for t, (P0, P1) in enumerate(tables):
@@ -47,10 +45,10 @@ def reference_clear(series, w: dv.Window):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("geometry", type=Path)
-    ap.add_argument("returns", type=Path)
-    ap.add_argument("out", type=Path)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("geometry", type=Path, help="All-candidate geometry directory")
+    ap.add_argument("returns", type=Path, help="Matched-returns directory")
+    ap.add_argument("out", type=Path, help="Output directory")
     a = ap.parse_args()
     files = sorted(a.geometry.glob("*/*/input.npz"))
     assert len(files) == 288
@@ -58,7 +56,7 @@ def main():
     for npz in files:
         cohort, wid = npz.parent.parent.name, npz.parent.name
         w = dv.Window(npz, a.returns / cohort / f"{wid}.json")
-        ref = reference_clear(series, w)
+        ref = reference_clear(enumeration, w)
         if ref is None:
             continue
         exact, _ = dv.evaluate_window(w, "nominal", exact=True)

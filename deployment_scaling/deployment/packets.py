@@ -71,8 +71,8 @@ def prepare(root, out):
                 window=wid,
                 pair=min(refused["pair"], default=None),
                 release=min(refused["release"], default=None),
-                unresolved_release=len(refused["release"]),
-                unresolved_joint_release=delayed_joint_release,
+                open_release=len(refused["release"]),
+                open_joint_release=delayed_joint_release,
                 unwarranted_release=model_unsafe,
                 trace_len=len(items),
             )
@@ -81,9 +81,9 @@ def prepare(root, out):
 
 
 if __name__ == "__main__":
-    p = ArgumentParser()
-    p.add_argument("root", type=Path)
-    p.add_argument("out", type=Path)
+    p = ArgumentParser(description=__doc__)
+    p.add_argument("root", type=Path, help="Extracted deployment_scaling data directory")
+    p.add_argument("out", type=Path, help="Output payload directory")
     args = p.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     prepare(args.root, args.out)

@@ -1,4 +1,4 @@
-"""Publication figure for the empirical dependence of gate agreement on the model."""
+"""Plot gate disagreements across range laws, thresholds, and occlusion strata."""
 
 import argparse
 import json
@@ -75,7 +75,12 @@ def render(data, destination):
             )
     right.legend(loc="upper left", fontsize=7, frameon=False, handlelength=1.2)
     right.set_xticks(
-        range(3), ["None\n7 windows", "Below 25%\n65 windows", "At least 25%\n24 windows"]
+        range(3),
+        [
+            f"None\n{fitted['none']['windows']} windows",
+            f"Below 25%\n{fitted['low']['windows']} windows",
+            f"At least 25%\n{fitted['dense']['windows']} windows",
+        ],
     )
     right.set_xlabel("Historical rays shared by multiple objects")
     right.set_title(
@@ -96,8 +101,8 @@ def render(data, destination):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("counts", type=Path)
-    parser.add_argument("pdf", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("counts", type=Path, help="Path to gate_counts.json")
+    parser.add_argument("pdf", type=Path, help="Output PDF path")
     args = parser.parse_args()
     render(args.counts, args.pdf)

@@ -7,8 +7,6 @@
    and for 30 further random reading sequences per instance.
 """
 
-from __future__ import annotations
-
 import json
 import sys
 import tempfile
@@ -19,8 +17,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dense_ve as dv  # noqa: E402
-from test_bruteforce import brute, instance  # noqa: E402
+import dense_ve as dv
+from test_bruteforce import brute, instance
 
 TAUS = (Fraction(1, 100), Fraction(1, 20), Fraction(1, 10), Fraction(1, 5))
 MARGIN = 1e-9
@@ -47,7 +45,7 @@ def main():
                 rng, n, int(rng.integers(1, 6)), int(rng.integers(1, 4)), 3
             )
             npz = Path(tmp) / f"{case}.npz"
-            np.savez(npz, menu=np.zeros((1, 3)), **arrays)
+            np.savez(npz, **arrays)
             ap = Path(tmp) / f"{case}.json"
             law_name = "fitted" if case % 2 else "nominal"
             dv.DIRECT_LIMIT = 1 if case % 3 == 0 else 4096

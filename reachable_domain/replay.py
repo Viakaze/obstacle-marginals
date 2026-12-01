@@ -16,7 +16,7 @@ def run_replay(data, output):
     history = data / "fitted"
     output.mkdir(parents=True, exist_ok=False)
     first = output / "replayed_nominal"
-    second = output / "replayed_primary"
+    second = output / "replayed_fitted"
     nominal.run(inputs, first)
     deep_cases = json.loads((first / "deep.json").read_text())
     nominal.save(

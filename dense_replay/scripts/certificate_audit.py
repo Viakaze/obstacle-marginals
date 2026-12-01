@@ -4,13 +4,11 @@ Decisions and projected risks are exact (rational arithmetic).  For every sweep 
 Proposition 7 leaves open, the joint and projected signature tables of the components meeting the
 sweep are computed by elimination in float64, multiplied over components, and reduced to the two
 Proposition 8 cutoffs.  A gate is certified when the exact projected risk lies below t_R - 1e-9
-(proposed release) or above t_H + 1e-9 (proposed hold).  Window-level protocols follow the main
-text: two-way certification fetches the exact response at the first unresolved post-arrival gate;
-release-only certification fetches at the first unresolved proposed release and accepts proposed
-holds locally.  Sweeps whose tables exceed the size limits stay unresolved.
+(proposed release) or above t_H + 1e-9 (proposed hold).  Under two-way certification the exact
+response is fetched at the first open post-arrival gate; release-only certification fetches at
+the first open proposed release and accepts proposed holds locally.  Sweeps whose tables exceed
+the size limits remain open.
 """
-
-from __future__ import annotations
 
 import argparse
 import json
@@ -24,7 +22,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "src"))
-import dense_ve as dv  # noqa: E402
+import dense_ve as dv
 
 TAUS = {
     "0.01": Fraction(1, 100),
@@ -136,7 +134,7 @@ def one_window(job):
             taus={},
         )
         for name, tau in TAUS.items():
-            gates = []  # post-arrival gates: (t, q, proposed release, joint release, certified, kind)
+            gates = []  # post-arrival gates: (t, q, proposed release, joint release, kind)
             unsound = 0
             for t in range(1, T + 1):
                 for q in range(w.nq):
@@ -155,10 +153,10 @@ def one_window(job):
                     if kind and prop != joint:
                         unsound += 1
                     gates.append((t, q, prop, joint, kind))
-            unresolved = [g for g in gates if g[4] is None]
-            unresolved_release = [g for g in unresolved if g[2]]
-            fetch_two = min((g[0] for g in unresolved), default=None)
-            fetch_rel = min((g[0] for g in unresolved_release), default=None)
+            open_gates = [g for g in gates if g[4] is None]
+            open_release = [g for g in open_gates if g[2]]
+            fetch_two = min((g[0] for g in open_gates), default=None)
+            fetch_rel = min((g[0] for g in open_release), default=None)
             # release-only: local decisions before the fetch (all if none); count conservative holds
             local = [g for g in gates if fetch_rel is None or g[0] < fetch_rel]
             false_release = sum(g[2] and not g[3] for g in local)
@@ -168,14 +166,14 @@ def one_window(job):
             )
             row["taus"][name] = dict(
                 gates=len(gates),
-                certified=len(gates) - len(unresolved),
+                certified=len(gates) - len(open_gates),
                 structural=sum(g[4] == "structural" for g in gates),
                 hull_release=sum(g[4] == "hull-release" for g in gates),
                 hull_hold=sum(g[4] == "hull-hold" for g in gates),
                 proposed_release=sum(g[2] for g in gates),
-                unresolved_release=len(unresolved_release),
+                open_release=len(open_release),
                 disagreements=sum(g[2] != g[3] for g in gates),
-                disagreements_unresolved=sum(g[2] != g[3] for g in unresolved),
+                disagreements_open=sum(g[2] != g[3] for g in open_gates),
                 unsound=unsound,
                 fetch_two_way=fetch_two is not None,
                 fetch_release_only=fetch_rel is not None,
@@ -225,11 +223,11 @@ def summarize(rows, select):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("geometry", type=Path)
-    ap.add_argument("returns", type=Path)
-    ap.add_argument("out", type=Path)
-    ap.add_argument("--workers", type=int, default=6)
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("geometry", type=Path, help="All-candidate geometry directory")
+    ap.add_argument("returns", type=Path, help="Matched-returns directory")
+    ap.add_argument("out", type=Path, help="Output directory")
+    ap.add_argument("--workers", type=int, default=6, help="Worker process count")
     a = ap.parse_args()
     files = sorted(a.geometry.glob("*/*/input.npz"))
     assert len(files) == 288

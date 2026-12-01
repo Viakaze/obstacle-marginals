@@ -29,6 +29,7 @@ import heapq
 import json
 from fractions import Fraction
 from math import gcd, prod
+import time
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ N_BINS = 121
 DIRECT_LIMIT = 4096  # build a beam factor as one table when its size stays below this
 
 
-# ----------------------------------------------------------------------------- range laws
+# Range laws
 def law_nominal(historical: bool = True) -> np.ndarray:
     """Nominal 121-bin range law (0.75 m Laplace scale, 25% uniform).  Matches the
     reference enumeration convention where historical and future normalizations use two
@@ -50,8 +51,8 @@ def law_nominal(historical: bool = True) -> np.ndarray:
     return 0.75 * (raw / raw.sum(axis=0)) + 0.25 / 121
 
 
-def law_fitted(historical: bool = True) -> np.ndarray:
-    """KITTI-fitted law (0.50 m Laplace scale, 20% uniform), expression of the primary cohort
+def law_fitted(_historical: bool = True) -> np.ndarray:
+    """KITTI-fitted law (0.50 m Laplace scale, 20% uniform), matching the retrospective cohort
     (`kitti_sensor.kernel(1.0, 0.20)`, used for historical and future returns alike)."""
     bins = np.arange(N_BINS)
     raw = np.exp(-np.abs(bins[:, None] - bins[None, :]) / 1.0)
@@ -73,7 +74,7 @@ def exact_rows(law: np.ndarray) -> np.ndarray:
     return np.array(rows, dtype=object)
 
 
-# ----------------------------------------------------------------------------- windows
+# Windows
 def groups(mask: np.ndarray) -> list[list[int]]:
     """Connected components of objects that share at least one declared beam."""
     remaining = [{i} for i in range(len(mask))]
@@ -136,7 +137,7 @@ class Window:
         return out
 
 
-# ----------------------------------------------------------------------------- elimination
+# Variable elimination
 def _product(factors, dims):
     order, seen = [], set()
     for vs, _ in factors:
@@ -258,7 +259,7 @@ def eliminate(factors, dims, keep, exact=False, limit=None):
     return allv, t, largest
 
 
-# ----------------------------------------------------------------------------- component model
+# Component model
 class Component:
     """Factors of one independent component for one range law (historical and future rows)."""
 
@@ -377,7 +378,7 @@ class Component:
             prev_var, prev_vals = nv, vals
         return prev_var, prev_vals, factors
 
-    # -- readers -------------------------------------------------------------------------------
+    # Readers
     def _unary(self, base: dict[int, list], qvar: int | None):
         out = []
         for i in self.objs:
@@ -409,7 +410,7 @@ class Component:
                 out[i] = list(base[i])
                 continue
             factors = self._unary(base, None) + self.hist
-            allv, t, _ = eliminate(factors, self.dims, {self.ovar[i]}, self.exact)
+            _, t, _ = eliminate(factors, self.dims, {self.ovar[i]}, self.exact)
             out[i] = list(np.asarray(t).reshape(-1))
         return out
 
@@ -473,8 +474,6 @@ class Component:
 
 def evaluate_window(w: Window, law_name: str, exact: bool = False):
     """Clear probabilities for both readers, every sweep and every prefix (t = 0..T)."""
-    import time
-
     hist_law, law = LAWS[law_name](True), LAWS[law_name](False)
     if exact:
         hist_law, law = exact_rows(hist_law), exact_rows(law)

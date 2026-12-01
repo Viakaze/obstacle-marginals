@@ -41,8 +41,8 @@ def main(exp, out):
 
 
 if __name__ == "__main__":
-    p = ArgumentParser()
-    p.add_argument("cohort", type=Path)
-    p.add_argument("out", type=Path)
+    p = ArgumentParser(description=__doc__)
+    p.add_argument("cohort", type=Path, help="Cohort directory")
+    p.add_argument("out", type=Path, help="Output directory")
     args = p.parse_args()
     main(args.cohort, args.out)

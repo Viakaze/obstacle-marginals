@@ -1,4 +1,4 @@
-severity,model,uniform_fraction,scale_m,tau,logs,windows,sweeps,returns,differing_sweeps_at_storage,all_prefix_differences,all_prefix_gates,initially_agree_prefix_differences,initially_agree_prefix_gates,initially_differ_prefix_differences,initially_differ_prefix_gates,joint_only_release,projected_only_release
+severity,model,uniform_fraction,scale_m,tau,logs,windows,sweeps,returns,differing_sweeps_at_handoff,all_prefix_differences,all_prefix_gates,initially_agree_prefix_differences,initially_agree_prefix_gates,initially_differ_prefix_differences,initially_differ_prefix_gates,joint_only_release,projected_only_release
 none,fitted,0.2,0.5,0.01,7,7,63,55,0,0,495,0,495,0,0,0,0
 none,fitted,0.2,0.5,0.05,7,7,63,55,0,0,495,0,495,0,0,0,0
 none,fitted,0.2,0.5,0.1,7,7,63,55,0,0,495,0,495,0,0,0,0

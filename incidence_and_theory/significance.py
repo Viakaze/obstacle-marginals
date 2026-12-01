@@ -1,15 +1,12 @@
-"""Measure post hoc incidence and practical significance from per-prefix risk streams.
+"""Threshold-grid incidence and terminal occupancy decomposition on prefix risk streams.
 
-The retrospective streams contain a label in each row. For the prospective
-streams, supply the box labels as a separate file and join by window.
-The geometry directory holds the candidate-mode collision tables.
-
-Usage: python3 significance.py PREFIX_DIR GEOMETRY_DIR OUTPUT_DIR [box_labels.json]
+The retrospective streams store corridor labels inline; for the prospective
+streams, pass box_labels.json as the optional fourth argument.
 """
 
+import argparse
 import gzip
 import json
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -190,10 +187,11 @@ def main(prefix_dir, geometry, dest, label_file=None):
     prefix_dir, dest = Path(prefix_dir), Path(dest)
     labels = None
     if label_file:
+        raw_labels = json.loads(Path(label_file).read_text())
         labels = (
-            {r["id"]: r["labels"] for r in json.loads(Path(label_file).read_text())}
-            if isinstance(json.loads(Path(label_file).read_text()), list)
-            else json.loads(Path(label_file).read_text())
+            {r["id"]: r["labels"] for r in raw_labels}
+            if isinstance(raw_labels, list)
+            else raw_labels
         )
     dest.mkdir(parents=True, exist_ok=True)
     result = {}
@@ -220,4 +218,10 @@ def main(prefix_dir, geometry, dest, label_file=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("prefix_dir", type=Path, help="Directory with *_prefixes.jsonl.gz")
+    parser.add_argument("geometry", type=Path, help="Geometry directory")
+    parser.add_argument("dest", type=Path, help="Output directory")
+    parser.add_argument("label_file", nargs="?", type=Path, help="Optional box_labels.json")
+    a = parser.parse_args()
+    main(a.prefix_dir, a.geometry, a.dest, a.label_file)

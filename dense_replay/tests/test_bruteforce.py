@@ -6,8 +6,6 @@ with direct enumeration over all 6^n mode assignments (no mode merging, no compo
 chains).  DIRECT_LIMIT is lowered in half of the instances to force accumulator chains.
 """
 
-from __future__ import annotations
-
 import itertools
 import json
 import sys
@@ -18,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import dense_ve as dv  # noqa: E402
+import dense_ve as dv
 
 
 def brute(w: dv.Window, law_name: str):
@@ -112,7 +110,7 @@ def main():
             pre, slots, nq = int(rng.integers(1, 7)), int(rng.integers(1, 4)), 3
             arrays, arr = instance(rng, n, pre, slots, nq)
             npz = Path(tmp) / f"{case}.npz"
-            np.savez(npz, menu=np.zeros((slots, 3)), **arrays)
+            np.savez(npz, **arrays)
             ap = Path(tmp) / f"{case}.json"
             ap.write_text(json.dumps(arr))
             w = dv.Window(npz, ap)

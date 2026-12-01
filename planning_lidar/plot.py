@@ -6,8 +6,6 @@ Source data for Figure 4 is derived from Argoverse 2 Sensor Dataset lidar scans
 decimated and transformed into the target frame. The plot renders the 3,510 points as vector paths.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 from pathlib import Path
@@ -180,6 +178,6 @@ def run(out: Path, scene: Path | None = None) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", type=Path, help="scene.json from the planning_lidar data (Figure 4)")
-    parser.add_argument("out", type=Path)
+    parser.add_argument("out", type=Path, help="Output directory for figures")
     args = parser.parse_args()
     run(args.out, args.scene)

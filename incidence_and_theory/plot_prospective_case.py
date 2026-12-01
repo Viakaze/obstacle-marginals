@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Draw Figure 6, the prospective-cohort case study, from the extracted prospective data.
-
-All plotted values are read from the window's scene model and the exact prefix risks.
-"""
-
-from __future__ import annotations
+"""Draw Figure 6 (prospective-cohort case study) from the prospective scene model and prefix risks."""
 
 import argparse
 import gzip
@@ -603,7 +598,7 @@ def make_figure(info: dict, out_paths: list[pathlib.Path]) -> None:
     ax2.text(
         0.14,
         0.47,
-        f"Measured label ($t={ts[-1]}$):\n{label_line}\n(handoff gap $\\neq$ collision)",
+        f"Measured label ($t={ts[-1]}$):\n{label_line}",
         ha="left",
         va="center",
         fontsize=5.85,

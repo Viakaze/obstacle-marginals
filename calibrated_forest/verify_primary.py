@@ -1,8 +1,4 @@
-"""Certify the primary 10% fitted-law outcomes under exact dyadic likelihood semantics.
-
-The cutoff proposed by the numerical hull in each direction becomes a theorem only
-after an independently evaluated supporting-line inequality for every signature.
-"""
+"""Verify 10% fitted-law hull supporting-line inequalities and gate actions in exact integer arithmetic."""
 
 import argparse
 from collections import defaultdict
@@ -67,7 +63,8 @@ def audit(cohort, prefixes, out):
         for line in f:
             r = json.loads(line)
             rows[(r["window"], r["order"])].append(r)
-    law = kernel(1.0, 0.20)
+    eps, scale_m = CONFIG["models"]["fitted"]
+    law = kernel(scale_m / 0.5, eps)
     dyadic = [integers(row) for row in law]
     counts = defaultdict(int)
     for wid in sorted({w for w, _ in rows}):
@@ -86,8 +83,8 @@ def audit(cohort, prefixes, out):
 
         structural = np.array(rows[(wid, "point_time")][0]["structural"])
         lo, hi = score_cutoffs(ix, p, r, events, structural)
-        u = CONFIG["thresholds"].index(0.10)
-        lo, hi = lo[u] - GUARD / 2, hi[u] + GUARD / 2
+        tau_idx = CONFIG["thresholds"].index(0.10)
+        lo, hi = lo[tau_idx] - GUARD / 2, hi[tau_idx] + GUARD / 2
         qmass = aggregate(approx)
         jp = aggregate(exact)
         for q in np.flatnonzero(~structural):
@@ -108,7 +105,7 @@ def audit(cohort, prefixes, out):
                 at = sum(a)
                 products = [sum(b[mask]) for mask in events.T]
                 bt = sum(b)
-                for u, tau in enumerate(TAUS):
+                for tau in TAUS:
                     n, d = Fraction(str(tau)).as_integer_ratio()
                     for q in range(9):
                         assert (d * joints[q] <= n * at) == (row["joint"][q] <= tau)
@@ -117,7 +114,7 @@ def audit(cohort, prefixes, out):
                     continue
                 for q in range(9):
                     counts[order + "_exact_action_pairs"] += 4
-                    if (row["pass_masks"][2] >> q) & 1:
+                    if (row["pass_masks"][tau_idx] >> q) & 1:
                         jr, pr = 10 * joints[q] <= at, 10 * products[q] <= bt
                         assert jr == pr
                         if not structural[q]:

@@ -42,8 +42,7 @@ def model(d, hist):
     for edge, table in edges.items():
         if np.array_equal(table * table[0, 0], np.outer(table[:, 0], table[0, :])):
             continue
-        # Max ratio across rows/columns in exact arithmetic. The final coefficient
-        # feeds a numerical sensitivity sweep with a separate gate tolerance.
+        # Exact row/column cross-ratio maximum.
         gamma = Fraction(1)
         for x, y in combinations(table, 2):
             ratios = [Fraction(a, b) for a, b in zip(x, y)]
@@ -194,8 +193,8 @@ def run(cohort, out):
                                 )
                             return sum(exact_flags)
 
-                        old, combined = cert(1), cert(exact_h)
-                        assert old < 121 and combined == 121
+                        frechet_bins, combined = cert(1), cert(exact_h)
+                        assert frechet_bins < 121 and combined == 121
                         gains.append(
                             dict(
                                 e=eps,
@@ -203,7 +202,7 @@ def run(cohort, out):
                                 id=wid,
                                 q=row["q"],
                                 slot=row["slot"],
-                                exact_marginal_bins=old,
+                                exact_marginal_bins=frechet_bins,
                                 exact_combined_bins=combined,
                             )
                         )
@@ -221,8 +220,8 @@ def run(cohort, out):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("cohort", type=Path)
-    p.add_argument("output", type=Path)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cohort", type=Path, help="Cohort directory")
+    p.add_argument("output", type=Path, help="Output JSON path or directory")
     args = p.parse_args()
     run(args.cohort, args.output)

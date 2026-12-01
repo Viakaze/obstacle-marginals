@@ -94,7 +94,7 @@ def check_pair(d, mass, unary, edges, higher, row, h, future, forest, sharp):
         sig[int(depth)][0] += weight
         sig[int(depth)][1] += event
     last = max(sig)
-    sig[last][1] = b * total - sum(hits for d, (_, hits) in sig.items() if d != last)
+    sig[last][1] = b * total - sum(hits for k, (_, hits) in sig.items() if k != last)
     keys = ["free", "H_tv", "H_plus", "osc_tv", "osc_plus", "exact"]
     counts = Counter()
     obs = {}
@@ -279,7 +279,7 @@ def main(root, out):
             windows=len({r["window"] for r in rows}),
             logs=len({r["window"].split("_")[0] for r in rows}),
         )
-    out.mkdir(exist_ok=False)
+    out.mkdir(parents=True, exist_ok=False)
     for name, item in [
         ("geometric_sources", origins),
         ("road_pairs", audits),
@@ -299,8 +299,8 @@ def main(root, out):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("data", type=Path)
-    parser.add_argument("output", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("data", type=Path, help="Extracted budget_elimination data directory")
+    parser.add_argument("output", type=Path, help="New output directory")
     args = parser.parse_args()
     main(args.data, args.output)

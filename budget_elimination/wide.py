@@ -104,7 +104,7 @@ def main(root, out):
         for group in components(layout, bg):
             loc = layout[group]
             ws = [weights[i] for i in group]
-            norm, width = partition(loc, bg, zs, ws, [LAW] * t)
+            norm, _ = partition(loc, bg, zs, ws, [LAW] * t)
             for q in range(9):
                 if not h[group, :, q].any():
                     continue
@@ -153,7 +153,7 @@ def main(root, out):
         marginal_prep_seconds=prep,
         projection_decode_seconds=proj_time,
         marginal_history_peak_states=peak,
-        storage_gate_disagreements=sum(
+        handoff_gate_disagreements=sum(
             a != b
             for a, b in zip(results[0]["joint_gate"], results[0]["projected_gate"])
         ),
@@ -171,8 +171,8 @@ def main(root, out):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
-    parser.add_argument("data", type=Path)
-    parser.add_argument("output", type=Path)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("data", type=Path, help="Extracted budget_elimination data directory")
+    parser.add_argument("output", type=Path, help="Output directory")
     args = parser.parse_args()
     main(args.data, args.output)
